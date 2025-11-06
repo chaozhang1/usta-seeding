@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USTA Tournament Seeding Service</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .input-section {
+            background: #f7fafc;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2d3748;
+        }
+
+        input[type="url"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input[type="url"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: monospace;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .tournament-info {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tournament-info h2 {
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: #718096;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .events-section {
+            margin-top: 30px;
+        }
+
+        .event-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .event-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .event-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .criteria-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            padding: 4px 12px;
+            background: #edf2f7;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            color: #4a5568;
+        }
+
+        .seeding-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .seeding-table th {
+            background: #f7fafc;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #2d3748;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .seeding-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .seeding-table tr:hover {
+            background: #f7fafc;
+        }
+
+        .seed-number {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        .unranked {
+            color: #a0aec0;
+            font-style: italic;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #667eea;
+            color: white;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #c6f6d5;
+            color: #22543d;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .help-text {
+            font-size: 0.9rem;
+            color: #718096;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎾 Tournament Seeding Service</h1>
+            <p class="subtitle">USTA Junior Tennis Tournament Seeding & Rankings</p>
+        </header>
+
+        <div class="content">
+            <div class="input-section">
+                <div class="form-group">
+                    <label for="playersUrl">Tournament Players Page URL</label>
+                    <input
+                        type="url"
+                        id="playersUrl"
+                        placeholder="https://playtennis.usta.com/Competitions/.../Tournaments/players/..."
+                        value="https://playtennis.usta.com/Competitions/vtmlorenziracketclubllc/Tournaments/players/17F7EE06-ED93-46FF-980D-9F1AAD45C0F2"
+                    >
+                    <p class="help-text">Enter the tournament PLAYERS page URL (replace /overview/ with /players/)</p>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="autoSeedTournament()">
+                        🎾 Auto-Generate Seeding
+                    </button>
+                    <button class="btn-secondary" onclick="autoSeedTournament(true)">
+                        🔄 Re-crawl Players
+                    </button>
+                    <button class="btn-secondary" onclick="clearResults()">
+                        Clear
+                    </button>
+                </div>
+
+                <div style="margin-top: 20px; padding: 15px; background: #e6f3ff; border-radius: 6px; border-left: 4px solid #667eea;">
+                    <strong>ℹ️ How it works:</strong>
+                    <ul style="margin: 10px 0 0 20px; line-height: 1.8;">
+                        <li>Automatically extracts all registered players from the tournament</li>
+                        <li>Matches players with USTA rankings database</li>
+                        <li>Generates seeding for each event using official USTA criteria</li>
+                        <li>No manual player entry required!</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="message"></div>
+            <div id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        async function autoSeedTournament(forceRefresh = false) {
+            const url = document.getElementById('playersUrl').value;
+            const messageDiv = document.getElementById('message');
+            const resultsDiv = document.getElementById('results');
+
+            if (!url) {
+                showError('Please enter the tournament players page URL');
+                return;
+            }
+
+            // Show loading
+            const loadingMessage = forceRefresh
+                ? '🔄 Re-crawling players and generating seeding...'
+                : '🔄 Extracting players and generating seeding...';
+
+            messageDiv.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>${loadingMessage}</p>
+                    <p style="font-size: 0.9rem; margin-top: 10px; opacity: 0.8;">
+                        This may take ${forceRefresh ? '10-15' : '2-15'} seconds...
+                    </p>
+                </div>
+            `;
+            resultsDiv.innerHTML = '';
+
+            try {
+                const response = await fetch('/api/tournament/auto-seed', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        players_url: url,
+                        force_refresh: forceRefresh
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayAutoSeedingResults(data);
+                    showSuccess(`✅ Successfully generated seeding for ${data.total_events} events with ${data.total_players} players!`);
+                } else {
+                    showError(data.detail || 'Error generating seeding');
+                }
+            } catch (error) {
+                showError('Error: ' + error.message);
+            }
+        }
+
+        function displayTournament(tournament) {
+            const resultsDiv = document.getElementById('results');
+
+            const html = `
+                <div class="tournament-info">
+                    <h2>${tournament.name}</h2>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Location</div>
+                            <div class="info-value">${tournament.location || 'N/A'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Dates</div>
+                            <div class="info-value">${tournament.start_date || 'N/A'} - ${tournament.end_date || 'N/A'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Venue</div>
+                            <div class="info-value">${tournament.venue || 'N/A'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Events</div>
+                            <div class="info-value">${tournament.events.length}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="events-section">
+                    <h2>Tournament Events</h2>
+                    ${tournament.events.map(event => `
+                        <div class="event-card" id="event-${event.id}">
+                            <div class="event-header">
+                                <div class="event-name">${event.name}</div>
+                            </div>
+                            <div class="criteria-tags">
+                                ${event.acceptance_criteria.gender ? `<span class="tag">Gender: ${event.acceptance_criteria.gender}</span>` : ''}
+                                ${event.acceptance_criteria.age_division ? `<span class="tag">Age: ${event.acceptance_criteria.age_division}</span>` : ''}
+                            </div>
+                            <div id="seeding-${event.id}"></div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function displayAutoSeedingResults(data) {
+            const resultsDiv = document.getElementById('results');
+
+            let html = `
+                <div class="tournament-info">
+                    <h2>🎾 Tournament Seeding Results</h2>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Total Players</div>
+                            <div class="info-value">${data.total_players}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Total Events</div>
+                            <div class="info-value">${data.total_events}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="events-section">
+                    <h2>Event Seeding</h2>
+            `;
+
+            // Display each event
+            for (const [eventName, eventData] of Object.entries(data.events)) {
+                html += `
+                    <div class="event-card">
+                        <div class="event-header">
+                            <div class="event-name">${eventName}</div>
+                        </div>
+                        <div class="criteria-tags">
+                            <span class="tag">Players: ${eventData.total_players}</span>
+                            <span class="tag">Ranked: ${eventData.ranked_players}</span>
+                            <span class="tag">Unranked: ${eventData.unranked_players}</span>
+                        </div>
+                        <table class="seeding-table">
+                            <thead>
+                                <tr>
+                                    <th>Seed</th>
+                                    <th>Name</th>
+                                    <th>National Rank</th>
+                                    <th>Section Rank</th>
+                                    <th>Points</th>
+                                    <th>Location</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                let currentGender = null;
+                for (const player of eventData.seeding) {
+                    // Add gender section header when gender changes
+                    if (player.gender !== currentGender) {
+                        currentGender = player.gender;
+                        const genderLabel = player.gender === 'F' ? '👧 GIRLS' : '👦 BOYS';
+                        html += `
+                            <tr style="background: #f0f0f0;">
+                                <td colspan="6" style="font-weight: bold; padding: 12px; color: #667eea;">
+                                    ${genderLabel}
+                                </td>
+                            </tr>
+                        `;
+                    }
+
+                    html += `
+                        <tr>
+                            <td><span class="seed-number">${player.seed}</span></td>
+                            <td>${player.original_name || player.name}</td>
+                            <td>
+                                ${player.is_ranked && player.national_rank
+                                    ? `<span class="rank-badge">#${player.national_rank}</span>`
+                                    : '<span class="unranked">NR</span>'}
+                            </td>
+                            <td>${player.section_rank ? '#' + player.section_rank : '<span class="unranked">NR</span>'}</td>
+                            <td>${player.total_points || '-'}</td>
+                            <td>${player.city && player.state ? `${player.city}, ${player.state}` : '-'}</td>
+                        </tr>
+                    `;
+                }
+
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            resultsDiv.innerHTML = html;
+        }
+
+        function displaySeeding(event, seedingData) {
+            const seedingDiv = document.getElementById(`seeding-${event.id}`);
+
+            const html = `
+                <div style="margin-top: 20px;">
+                    <div style="margin-bottom: 10px; color: #718096;">
+                        <strong>${seedingData.total_players}</strong> players
+                        (<strong>${seedingData.ranked_players}</strong> ranked,
+                        <strong>${seedingData.unranked_players}</strong> unranked)
+                    </div>
+                    <table class="seeding-table">
+                        <thead>
+                            <tr>
+                                <th>Seed</th>
+                                <th>Name</th>
+                                <th>National Rank</th>
+                                <th>Section Rank</th>
+                                <th>Points</th>
+                                <th>Location</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${seedingData.seeding.map(player => `
+                                <tr>
+                                    <td><span class="seed-number">${player.seed}</span></td>
+                                    <td>${player.name}</td>
+                                    <td>
+                                        ${player.is_ranked && player.national_rank !== 'NR'
+                                            ? `<span class="rank-badge">#${player.national_rank}</span>`
+                                            : '<span class="unranked">NR</span>'}
+                                    </td>
+                                    <td>${player.section_rank !== 'NR' ? '#' + player.section_rank : '<span class="unranked">NR</span>'}</td>
+                                    <td>${player.total_points !== '0' ? player.total_points : '-'}</td>
+                                    <td>${player.city && player.state ? `${player.city}, ${player.state}` : '-'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            seedingDiv.innerHTML = html;
+        }
+
+        function showError(message) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        function showSuccess(message) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="success">${message}</div>`;
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('message').innerHTML = '';
+        }
+
+        // Check API health on load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch('/health');
+                const data = await response.json();
+                console.log('API Health:', data);
+            } catch (error) {
+                showError('Warning: Could not connect to API');
+            }
+        });
+    </script>
+</body>
+</html>
